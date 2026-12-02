@@ -96,12 +96,14 @@ async def main() -> None:
 
         # a prévia segue o cursor: capa e sinopse do primeiro jogo
         await pilot.pause(0.4)
-        assert tela.query_one("#capa").image == _CAPA
+        if tui.CapaImagem:  # textual-image 0.13+ exige Python 3.12
+            assert tela.query_one("#capa").image == _CAPA
         assert "Jogo A" in texto(tela.query_one("#sinopse"))
         await pilot.press("down")
         await pilot.pause(0.4)
         # segundo jogo não tem capa: painel limpa em vez de ficar preso
-        assert tela.query_one("#capa").image is None
+        if tui.CapaImagem:
+            assert tela.query_one("#capa").image is None
         assert "Jogo B" in texto(tela.query_one("#sinopse"))
 
         # atalhos escondidos continuam funcionando
