@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+downloads/
+*.part
+*.aria2
+.lazyrip_cache.json
+
+# empacotamento / venvs
+build/
+dist/
+*.egg-info/
+.venv*/
+
+# instalador para copia local (nao faz parte do repo publico)
+instalar.bat
+
+# notas locais (nao versionar)
+MEMORY.md
