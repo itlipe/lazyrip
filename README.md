@@ -111,6 +111,17 @@ lazyrip update
 
 Se aparecer `Acesso negado`, é porque o lazyrip está aberto: feche e rode de novo.
 
+### Desinstalar
+
+```bash
+lazyrip uninstall
+```
+
+Mostra a lista do que vai apagar e pede confirmação. Sai o programa (via `uv`) e os
+dados dele: `~/.lazyrip.conf`, `~/.lazyrip_cache.json` e a pasta de cache/capas/log.
+**Os jogos baixados não são tocados.** O `aria2c` e o Chromium continuam instalados,
+porque outros programas usam os dois — tire pelo gerenciador do sistema, se quiser.
+
 ---
 
 ## Usar

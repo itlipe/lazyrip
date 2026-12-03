@@ -340,6 +340,18 @@ class TestDiagnostico(unittest.TestCase):
             self.assertEqual(core.diagnostico_part(arquivo), "")
 
 
+class TestDesinstalar(unittest.TestCase):
+    def test_alvos_nao_incluem_os_jogos(self):
+        alvos = core.alvos_desinstalar()
+        self.assertIn(core.CONFIG_FILE, alvos)
+        self.assertIn(core.CACHE_FILE, alvos)
+        self.assertIn(core.pasta_dados(), alvos)
+        # desinstalar apaga configuração e cache; a pasta de download é do usuário
+        jogos = os.path.abspath(core.downloads_dir())
+        for alvo in alvos:
+            self.assertNotEqual(os.path.abspath(alvo), jogos, alvo)
+
+
 class TestLog(unittest.TestCase):
     def test_log_grava_e_esconde_token(self):
         with tempfile.TemporaryDirectory() as pasta:

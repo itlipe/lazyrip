@@ -10,6 +10,7 @@ import webbrowser
 from .base import DOTS, NO, OK
 from .base import (C, CR, _USE_COLOR, __version__, ativar_log, downloads_dir, host_of,
                    human_size, log, sanitize, set_downloads_dir)
+from .base import CACHE_FILE, CONFIG_ANTIGO, CONFIG_FILE, pasta_dados
 from .busca import fetch_search, is_exact, is_partial, parse_results
 from .download import download_direct, download_file  # noqa: F401
 from .download import testar_integridade  # noqa: F401
@@ -195,6 +196,52 @@ def atualizar() -> int:
     print(f"  {C.GREEN}{OK}{C.RESET} atualizado. Abra o lazyrip de novo para usar a versão nova.")
     return 0
 
+def alvos_desinstalar() -> list:
+    """O que a instalação deixa no disco. A pasta de download não entra na lista."""
+    return [CONFIG_FILE, CONFIG_ANTIGO, CACHE_FILE, pasta_dados()]
+
+def desinstalar() -> int:
+    """Apaga o programa e os dados dele. Nunca toca nos jogos baixados."""
+    import shutil
+    import subprocess
+
+    alvos = alvos_desinstalar()
+    print(f"  {C.BOLD}vai apagar{C.RESET} (os jogos baixados ficam onde estão):")
+    for alvo in alvos:
+        if os.path.exists(alvo):
+            print(f"    {alvo}")
+    print(f"  {C.BOLD}e o programa{C.RESET} {C.DIM}uv tool uninstall lazyrip{C.RESET}")
+    try:
+        resposta = input("\n  continuar? [s/N] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        resposta = ""
+    if resposta not in ("s", "sim", "y", "yes"):
+        print("  nada foi apagado.")
+        return 1
+
+    for alvo in alvos:
+        try:
+            if os.path.isdir(alvo):
+                shutil.rmtree(alvo, ignore_errors=True)
+            elif os.path.exists(alvo):
+                os.remove(alvo)
+        except OSError as e:
+            print(f"  {C.YELLOW}!{C.RESET} não consegui apagar {alvo}: {e}")
+
+    exe = shutil.which("uv")
+    if not exe:
+        print(f"  {C.YELLOW}!{C.RESET} os dados foram apagados, mas o programa não saiu:")
+        print(f"    uv não está neste PATH. Rode {C.BOLD}uv tool uninstall lazyrip{C.RESET}")
+        return 1
+    if subprocess.run([exe, "tool", "uninstall", "lazyrip"]).returncode != 0:
+        print(f"  {C.YELLOW}!{C.RESET} o uv não conseguiu remover o programa. Se houver um")
+        print("    terminal com o lazyrip aberto, feche e rode de novo.")
+        return 1
+
+    print(f"\n  {C.GREEN}{OK}{C.RESET} lazyrip removido. Ficaram o aria2c e o Chromium,")
+    print("    que outros programas usam: tire com o gerenciador do sistema, se quiser.")
+    return 0
+
 
 def interactive_pick(results: list) -> None:
     """Pergunta um número e abre no navegador ou baixa."""
@@ -264,6 +311,7 @@ def main() -> int:
             '  -m gofile|bzzhr|fileditch|megadb  espelho   -c N  checa hashes\n'
             '  -o D:\\Jogos  pasta de destino: fica salva\n'
             '  lazyrip update  instala a versão mais nova\n'
+            '  lazyrip uninstall  apaga o programa e os dados dele (não os jogos)\n'
         ),
     )
     ap.add_argument("-h", "--help", action="help", help="mostra esta ajuda e sai")
@@ -302,6 +350,9 @@ def main() -> int:
 
     if args.query == ["update"]:
         return atualizar()
+
+    if args.query == ["uninstall"]:
+        return desinstalar()
 
     if args.out:
         # testa a pasta ANTES de salvar: caminho inválido não pode ficar no config
